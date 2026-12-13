@@ -1,6 +1,4 @@
 // app/gamedesign/page.tsx
-import { Suspense } from "react";
-import { connection } from "next/server";
 import fs from "fs";
 import path from "path";
 import GameDesignClient, { GameItem } from "./GameDesignClient";
@@ -66,36 +64,10 @@ function getItems(): GameItem[] {
     }));
 }
 
-// Reads the folders at request time (not at build time), so new files
-// show up on refresh without a rebuild.
-async function Gallery() {
-  await connection();
+export default function GameDesignPage() {
   const items = getItems();
 
-  if (items.length === 0) {
-    return (
-      <p className="text-center text-neutral-400">
-        No files found. Add images to <code>public/game design/imgs</code> and
-        GIFs to <code>public/game design/gifs</code>.
-      </p>
-    );
-  }
-
-  return <GameDesignClient items={items} />;
-}
-
-export default function GameDesignPage() {
   return (
     <main className="min-h-screen bg-neutral-950 px-3 py-8 text-white sm:px-6">
       <h1 className="mb-6 text-center text-3xl font-bold tracking-tight sm:text-5xl">
         Game Design
-      </h1>
-
-      <Suspense
-        fallback={<p className="text-center text-neutral-500">Loading…</p>}
-      >
-        <Gallery />
-      </Suspense>
-    </main>
-  );
-}
