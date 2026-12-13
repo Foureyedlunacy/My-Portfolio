@@ -1,6 +1,4 @@
 // app/gallery/page.tsx
-import { Suspense } from "react";
-import { connection } from "next/server";
 import fs from "fs";
 import path from "path";
 import GalleryClient, { GalleryGroup } from "./GalleryClient";
@@ -78,34 +76,22 @@ function getGroups(): GalleryGroup[] {
     });
 }
 
-// Reads the folder at request time, so new files show up on refresh.
-async function Gallery() {
-  await connection();
+export default function GalleryPage() {
   const groups = getGroups();
 
-  if (groups.length === 0) {
-    return (
-      <p className="text-center text-neutral-400">
-        No images found. Add images to <code>public/gallery</code>.
-      </p>
-    );
-  }
-
-  return <GalleryClient groups={groups} />;
-}
-
-export default function GalleryPage() {
   return (
     <main className="min-h-screen bg-neutral-950 px-3 py-8 text-white sm:px-6">
       <h1 className="mb-6 text-center text-3xl font-bold tracking-tight sm:text-5xl">
         Gallery
       </h1>
 
-      <Suspense
-        fallback={<p className="text-center text-neutral-500">Loading…</p>}
-      >
-        <Gallery />
-      </Suspense>
+      {groups.length === 0 ? (
+        <p className="text-center text-neutral-400">
+          No images found. Add images to <code>public/gallery</code>.
+        </p>
+      ) : (
+        <GalleryClient groups={groups} />
+      )}
     </main>
   );
 }
