@@ -19,7 +19,7 @@ const baseName = (file: string) => file.replace(/\.[^.]+$/, "");
 const publicUrl = (folder: string, file: string) =>
   `/game%20design/${folder}/${encodeURIComponent(file)}`;
 
-// Optional: public/game design/descriptions.json  ->  { "boss-fight": "Text...", ... }
+// Optional: public/game design/descriptions.json
 function loadDescriptions(): Record<string, string> {
   try {
     const raw = fs.readFileSync(path.join(ROOT, "descriptions.json"), "utf-8");
@@ -45,12 +45,18 @@ function getItems(): GameItem[] {
   for (const file of imgFiles) {
     const name = baseName(file);
     const key = name.toLowerCase();
-    map.set(key, { ...(map.get(key) ?? { name }), img: publicUrl("imgs", file) });
+    map.set(key, {
+      ...(map.get(key) ?? { name }),
+      img: publicUrl("imgs", file),
+    });
   }
   for (const file of gifFiles) {
     const name = baseName(file);
     const key = name.toLowerCase();
-    map.set(key, { ...(map.get(key) ?? { name }), gif: publicUrl("gifs", file) });
+    map.set(key, {
+      ...(map.get(key) ?? { name }),
+      gif: publicUrl("gifs", file),
+    });
   }
 
   return Array.from(map.entries())
@@ -71,3 +77,16 @@ export default function GameDesignPage() {
     <main className="min-h-screen bg-neutral-950 px-3 py-8 text-white sm:px-6">
       <h1 className="mb-6 text-center text-3xl font-bold tracking-tight sm:text-5xl">
         Game Design
+      </h1>
+
+      {items.length === 0 ? (
+        <p className="text-center text-neutral-400">
+          No files found. Add images to <code>public/game design/imgs</code> and
+          GIFs to <code>public/game design/gifs</code>.
+        </p>
+      ) : (
+        <GameDesignClient items={items} />
+      )}
+    </main>
+  );
+}
